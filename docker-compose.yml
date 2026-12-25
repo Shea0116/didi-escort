@@ -1,0 +1,19 @@
+name: didi-escort
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: didi_escort
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: didi_escort
+    ports:
+      - "127.0.0.1:5544:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "didi_escort", "-d", "didi_escort"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  postgres_data:
