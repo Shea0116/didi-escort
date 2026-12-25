@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 
 from app import __version__
-from app.api import auth, escort
+from app.api import auth, escort, medicine
 from app.db import engine
 
 logger = logging.getLogger("app.http")
@@ -24,12 +24,13 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     application = FastAPI(
         title="滴滴陪诊教学演示 API",
-        description="预约、服务记录和家属进度查询",
+        description="预约、服务记录、家属进度查询和药盒信息核对",
         version=__version__,
         lifespan=lifespan,
     )
     application.include_router(auth.router)
     application.include_router(escort.router)
+    application.include_router(medicine.router)
 
     @application.middleware("http")
     async def trace(

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BookingActions, BookingCard, BookingList, Refresh, errorText, useBookings } from "./BookingViews";
+import { MedicineCheck } from "./MedicineCheck";
 import { STEPS, postJson, visitRequest, type Booking, type Companion, type EscortFetch, type Step } from "./api";
 
 const slots = ["08:00", "10:00", "13:00", "15:00"];
@@ -7,6 +8,7 @@ const steps = Object.keys(STEPS) as Step[];
 const shanghaiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 
 export function PatientVisits({ send }: { send: EscortFetch }) {
+  const [showMedicine, setShowMedicine] = useState(false);
   const bookings = useBookings(send, "/patient/bookings");
   const [companions, setCompanions] = useState<Companion[] | null>(null);
   const [companionError, setCompanionError] = useState("");
@@ -90,11 +92,18 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
 
   return (
     <>
-      <header className="escort-intro">
+      <nav className="escort-filters medicine-switch" aria-label="预约端功能">
+        <button className="escort-button" type="button" aria-pressed={!showMedicine}
+          onClick={() => setShowMedicine(false)}>陪诊预约</button>
+        <button className="escort-button" type="button" aria-pressed={showMedicine}
+          onClick={() => setShowMedicine(true)}>拍照识药</button>
+      </nav>
+      {showMedicine && <MedicineCheck send={send} />}
+      <header className="escort-intro" hidden={showMedicine}>
         <h1>预约就医陪诊</h1>
         <p>为长者、孕妇和异地就医者安排到院陪同。预约时间为北京时间。</p>
       </header>
-      <div className="escort-patient-layout">
+      <div className="escort-patient-layout" hidden={showMedicine}>
         <form className="escort-form" onSubmit={(event) => void submit(event)}>
           <h2>填写预约</h2>
           <fieldset disabled={submitting}>
