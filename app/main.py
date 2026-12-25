@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     application = FastAPI(
-        title="滴滴陪诊教学演示 API",
+        title="滴滴陪诊 API",
         description="预约、服务记录、家属进度查询和药盒信息核对",
         version=__version__,
         lifespan=lifespan,

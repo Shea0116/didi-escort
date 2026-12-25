@@ -20,7 +20,7 @@ export function VisitShell({
     <div className="escort">
       <header className="escort-header">
         <div className="escort-bar">
-          <a className="escort-brand" href="/pad/">滴滴陪诊 <small>教学演示</small></a>
+          <a className="escort-brand" href="/pad/">滴滴陪诊</a>
           <nav aria-label="陪诊演示入口">
             {NAV.map(([href, label]) => (
               <a key={href} href={href} aria-current={href === section ? "page" : undefined}>
