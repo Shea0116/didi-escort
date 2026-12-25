@@ -31,6 +31,19 @@ uv run python -m scripts.seed_demo
 | 家属端 | [127.0.0.1:5173/family/](http://127.0.0.1:5173/family/) | `13900000000`，绑定长者案例 |
 | API | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | 查看本机 OpenAPI |
 
+## 拍照识药
+
+使用 macOS 13 或更高版本运行后端时，安装 Xcode 命令行工具，然后在仓库根目录编译本机 OCR 助手。其余平台可使用手工核对。
+
+```bash
+rtk proxy mkdir -p .local
+rtk proxy swiftc -O scripts/medicine_ocr.swift -o .local/medicine-ocr
+```
+
+预约端登录后，选择 **拍照识药**。手机可尝试打开摄像头，电脑可选择本地 JPG、PNG 或 HEIC 图片。上传样图并确认药盒药名和每片含量。勾选 **对照已有医嘱**，分别填写药盒含量 `0.2g` 和虚构医嘱含量 `200mg`，提交后两项均显示一致。把医嘱含量改为 `100mg`，再次提交后规格显示有差异。 [布洛芬片教学药盒图](docs/examples/medicine-label-demo.png)
+
+教学目录仅收录对乙酰氨基酚片和布洛芬片。照片和医嘱均在本机临时处理。完整禁忌以实际药品说明书和医生或药师确认为准。
+
 ## 验收
 
 1. 预约端使用长者案例的设备登录，提交一笔未来预约并勾选允许绑定家属查看。
