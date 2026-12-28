@@ -105,7 +105,16 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
 
   return (
     <>
-      <nav className="escort-filters medicine-switch" aria-label="预约端功能">
+      <header className="escort-intro patient-intro">
+        <div>
+          <h1>{showMedicine ? "拍照识药" : "预约就医陪诊"}</h1>
+          <p>{showMedicine
+            ? "拍下药盒上印有通用名、剂型和规格的一面。确认后可查看禁忌摘要、对照医嘱。"
+            : "为长者、孕妇和异地就医者安排到院陪同。预约时间为北京时间。"}</p>
+        </div>
+        {!showMedicine && <a className="patient-bookings-link" href="#my-bookings">查看我的预约</a>}
+      </header>
+      <nav className="escort-tabs patient-tools" aria-label="预约端功能">
         <button className="escort-button" type="button" aria-pressed={mode === "form"}
           onClick={() => setMode("form")}>陪诊预约</button>
         <button className="escort-button" type="button" aria-pressed={mode === "assistant"}
@@ -116,27 +125,23 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
           onClick={() => setMode("medicine")}>拍照识药</button>
       </nav>
       {showMedicine && <MedicineCheck send={send} />}
-      <header className="escort-intro" hidden={showMedicine}>
-        <h1>预约就医陪诊</h1>
-        <p>为长者、孕妇和异地就医者安排到院陪同。预约时间为北京时间。</p>
-      </header>
       <div className="escort-patient-layout" hidden={showMedicine}>
         {mode === "guide" && <CampusGuide send={send} />}
         {openedAssistant && <BookingAssistant key={threadKey} send={send} onBooking={bookings.apply} hidden={mode !== "assistant"} />}
-        <form className="escort-form" hidden={mode !== "form"} onSubmit={(event) => void submit(event)}>
+        <form className="escort-form booking-form" hidden={mode !== "form"} onSubmit={(event) => void submit(event)}>
           <h2>填写预约</h2>
           <fieldset disabled={submitting}>
             <legend>就医安排</legend>
             <div className="escort-fields">
-              <label>医院<input name="hospital" placeholder="如：示例市中心医院" maxLength={80} required /></label>
+              <label>医院<input name="hospital" placeholder="如：市中心医院" maxLength={80} required /></label>
               <label>科室<input name="department" placeholder="如：全科门诊" maxLength={80} required /></label>
               <label>就医日期
                 <input name="date" type="date" required min={shanghaiDate.format(new Date())} value={visitDate}
                   onChange={(event) => setVisitDate(event.target.value)} />
               </label>
-              <label>陪诊时段
+              <label>陪诊时段（2 小时）
                 <select name="time" required defaultValue="">
-                  <option value="" disabled>选择开始时间（陪诊 2 小时）</option>
+                  <option value="" disabled>选择开始时间</option>
                   {slots.map((time) => <option key={time} value={time}>{time}</option>)}
                 </select>
               </label>
@@ -155,7 +160,7 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
             {companions?.length === 0 && <p>暂无可预约的演示陪诊师。</p>}
             <div className="escort-companions">
               {companions?.map((companion) => (
-                <label key={companion.companion_id} className="escort-choice">
+                <label key={companion.companion_id} className="escort-choice companion-choice">
                   <input type="radio" name="companion" value={companion.companion_id} required
                     checked={selected === companion.companion_id} onChange={() => setSelected(companion.companion_id)} />
                   <span><strong>{companion.name}</strong><small>{companion.service_focus}</small></span>
@@ -189,7 +194,7 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
         </form>
         <section aria-labelledby="my-bookings">
           <div className="escort-row escort-section-head">
-            <h2 id="my-bookings">我的预约</h2>
+            <h2 id="my-bookings" tabIndex={-1}>我的预约</h2>
             <Refresh {...bookings} />
           </div>
           <BookingList {...bookings} empty="预约提交后，可在这里查看接单和陪诊进度。">

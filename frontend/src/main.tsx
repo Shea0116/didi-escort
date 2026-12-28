@@ -4,6 +4,7 @@ import { PatientVisits } from "./escort/PatientVisits";
 import { FamilyVisits, StaffVisits } from "./escort/VisitBoards";
 import { VisitShell } from "./escort/VisitShell";
 import type { EscortFetch } from "./escort/api";
+import signInPhoto from "./escort/escort-companionship.webp";
 
 type Portal = "patient" | "staff" | "family";
 
@@ -76,22 +77,27 @@ function LoginForm({ portal, onLogin }: { portal: Portal; onLogin: (next: Sessio
   }
 
   return (
-    <form className="escort-form escort-signin" onSubmit={(event) => void submit(event)}>
-      <h1>{portals[portal].heading}</h1>
-      <p className="escort-muted">{portal === "patient"
-        ? "此入口模拟滴滴 App 陪诊预约。请使用初始化生成的演示设备编号。"
-        : "请使用教学账号的手机号和密码登录。"}</p>
-      {portal === "patient"
-        ? <label>演示设备编号<input name="device" required maxLength={36} autoComplete="off" /></label>
-        : <>
-            <label>手机号<input name="phone" type="tel" required maxLength={32} autoComplete="username" /></label>
-            <label>密码<input name="password" type="password" required maxLength={72} autoComplete="current-password" /></label>
-          </>}
-      {error && <p role="alert" className="escort-error">{error}</p>}
-      <button className="escort-button escort-button--primary" type="submit" disabled={pending}>
-        {pending ? "登录中…" : "登录"}
-      </button>
-    </form>
+    <div className="escort-signin">
+      <img className="escort-signin-photo" src={signInPhoto} alt="" width={1448} height={1086} />
+      <form className="escort-form escort-signin-form" onSubmit={(event) => void submit(event)}>
+        <header>
+          <h1>{portals[portal].heading}</h1>
+          <p className="escort-muted">{portal === "patient"
+            ? "此入口模拟滴滴 App 陪诊预约。请使用初始化生成的演示设备编号。"
+            : "请使用教学账号的手机号和密码登录。"}</p>
+        </header>
+        {portal === "patient"
+          ? <label>演示设备编号<input name="device" required maxLength={36} autoComplete="off" /></label>
+          : <>
+              <label>手机号<input name="phone" type="tel" required maxLength={32} autoComplete="username" /></label>
+              <label>密码<input name="password" type="password" required maxLength={72} autoComplete="current-password" /></label>
+            </>}
+        {error && <p role="alert" className="escort-error">{error}</p>}
+        <button className="escort-button escort-button--primary" type="submit" disabled={pending}>
+          {pending ? "登录中…" : "登录"}
+        </button>
+      </form>
+    </div>
   );
 }
 

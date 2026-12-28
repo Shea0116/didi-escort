@@ -200,100 +200,94 @@ export function MedicineCheck({ send }: { send: EscortFetch }) {
   }
 
   return (
-    <>
-      <header className="escort-intro">
-        <h1>拍照识药</h1>
-        <p>拍下药盒上印有通用名、剂型和规格的一面。确认后可查看禁忌摘要、对照医嘱。</p>
-      </header>
-      <div className="escort-patient-layout medicine-layout">
-        <section className="escort-form" aria-labelledby="medicine-photo">
-          <h2 id="medicine-photo">药盒照片</h2>
-          <p className="escort-muted">请平拍一盒药，避开反光和个人信息。支持 JPG、PNG、HEIC，最大 8 MB。</p>
-          <div className="escort-actions">
-            <label className="escort-button medicine-file">
-              拍照<input type="file" accept={PHOTO_TYPES} capture="environment" onChange={choosePhoto} />
+    <div className="escort-patient-layout medicine-layout">
+      <section className="escort-form" aria-labelledby="medicine-photo">
+        <h2 id="medicine-photo">药盒照片</h2>
+        <p className="escort-muted">请平拍一盒药，避开反光和个人信息。支持 JPG、PNG、HEIC，最大 8 MB。</p>
+        <div className="escort-actions">
+          <label className="escort-button medicine-file">
+            拍照<input type="file" accept={PHOTO_TYPES} capture="environment" onChange={choosePhoto} />
+          </label>
+          <label className="escort-button medicine-file">
+            选择图片<input type="file" accept={PHOTO_TYPES} onChange={choosePhoto} />
+          </label>
+        </div>
+        {photo && (
+          <div className="medicine-preview">
+            {preview && !previewFailed && (
+              <img src={preview} alt="待识别的药盒照片" onError={() => setPreviewFailed(true)} />
+            )}
+            <p className="escort-muted">{photo.name}</p>
+            {previewFailed && <p className="escort-muted">当前浏览器无法预览，仍可尝试识别。</p>}
+            <div className="escort-actions">
+              <button type="button" className="escort-button escort-button--primary" disabled={scanning}
+                onClick={() => void scan()}>
+                {scanning ? "正在读取文字…" : "识别药盒文字"}
+              </button>
+              <button type="button" className="escort-button" onClick={() => setNewPhoto()}>移除照片</button>
+            </div>
+          </div>
+        )}
+        {scanning && <p role="status" className="escort-muted">正在本机读取图片。</p>}
+        {scanError && <p className="escort-error" role="alert">{scanError}</p>}
+        {recognition && (
+          <div className="medicine-result-group" aria-live="polite">
+            <h3>识别到的文字</h3>
+            {recognition.lines.length
+              ? <ul className="medicine-ocr-lines">{recognition.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
+              : <p className="escort-muted">未读到清晰文字，请重拍或直接填写药盒信息。</p>}
+            {recognition.candidates.length > 0 && (
+              <div className="escort-actions">
+                {recognition.candidates.map((candidate) => (
+                  <button key={candidate} type="button" className="escort-button" onClick={() => {
+                    clearReview();
+                    setName(candidate);
+                    nameInput.current?.focus();
+                  }}>填入{candidate}</button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        <p className="escort-muted">照片在本机处理，系统不保存照片或医嘱。可直接手工填写。</p>
+      </section>
+      <div className="medicine-review">
+        <form className="escort-form" onChange={clearReview} onSubmit={(event) => void review(event)}>
+          <h2>确认药盒与医嘱</h2>
+          <div className="medicine-fields">
+            <label>药品通用名（含剂型）
+              <input ref={nameInput} required maxLength={80} autoComplete="off"
+                placeholder="如布洛芬片" value={name} onChange={(event) => setName(event.target.value)} />
             </label>
-            <label className="escort-button medicine-file">
-              选择图片<input type="file" accept={PHOTO_TYPES} onChange={choosePhoto} />
+            <label>每片含量
+              <input required maxLength={32} autoComplete="off" placeholder="如 0.2g"
+                value={strength} onChange={(event) => setStrength(event.target.value)} />
             </label>
           </div>
-          {photo && (
-            <div className="medicine-preview">
-              {preview && !previewFailed && (
-                <img src={preview} alt="待识别的药盒照片" onError={() => setPreviewFailed(true)} />
-              )}
-              <p className="escort-muted">{photo.name}</p>
-              {previewFailed && <p className="escort-muted">当前浏览器无法预览，仍可尝试识别。</p>}
-              <div className="escort-actions">
-                <button type="button" className="escort-button escort-button--primary" disabled={scanning}
-                  onClick={() => void scan()}>
-                  {scanning ? "正在读取文字…" : "识别药盒文字"}
-                </button>
-                <button type="button" className="escort-button" onClick={() => setNewPhoto()}>移除照片</button>
+          <p className="escort-muted">按药盒原文填写。教学目录包括对乙酰氨基酚片和布洛芬片。</p>
+          <label className="escort-choice">
+            <input type="checkbox" checked={withOrder} onChange={(event) => setWithOrder(event.target.checked)} />
+            <span>对照已有医嘱</span>
+          </label>
+          {withOrder && (
+            <fieldset className="medicine-order">
+              <legend>手工录入一条医嘱</legend>
+              <div className="medicine-fields">
+                <label>医嘱药名（含剂型）<input name="order-name" required maxLength={80} autoComplete="off" /></label>
+                <label>医嘱每片含量<input name="order-strength" required maxLength={32} autoComplete="off" placeholder="如 200mg" /></label>
+                <label>医嘱原文（选填）
+                  <textarea name="order-directions" rows={3} maxLength={500} placeholder="按原文摘录服法，避免录入个人信息" />
+                </label>
               </div>
-            </div>
+            </fieldset>
           )}
-          {scanning && <p role="status" className="escort-muted">正在本机读取图片。</p>}
-          {scanError && <p className="escort-error" role="alert">{scanError}</p>}
-          {recognition && (
-            <div className="medicine-result-group" aria-live="polite">
-              <h3>识别到的文字</h3>
-              {recognition.lines.length
-                ? <ul className="medicine-ocr-lines">{recognition.lines.map((line, index) => <li key={index}>{line}</li>)}</ul>
-                : <p className="escort-muted">未读到清晰文字，请重拍或直接填写药盒信息。</p>}
-              {recognition.candidates.length > 0 && (
-                <div className="escort-actions">
-                  {recognition.candidates.map((candidate) => (
-                    <button key={candidate} type="button" className="escort-button" onClick={() => {
-                      clearReview();
-                      setName(candidate);
-                      nameInput.current?.focus();
-                    }}>填入{candidate}</button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-          <p className="escort-muted">照片在本机处理，系统不保存照片或医嘱。可直接手工填写。</p>
-        </section>
-        <div className="medicine-review">
-          <form className="escort-form" onChange={clearReview} onSubmit={(event) => void review(event)}>
-            <h2>确认药盒与医嘱</h2>
-            <div className="medicine-fields">
-              <label>药品通用名（含剂型）
-                <input ref={nameInput} required maxLength={80} autoComplete="off"
-                  placeholder="如布洛芬片" value={name} onChange={(event) => setName(event.target.value)} />
-              </label>
-              <label>每片含量
-                <input required maxLength={32} autoComplete="off" placeholder="如 0.2g"
-                  value={strength} onChange={(event) => setStrength(event.target.value)} />
-              </label>
-            </div>
-            <p className="escort-muted">按药盒原文填写。教学目录包括对乙酰氨基酚片和布洛芬片。</p>
-            <label className="escort-choice">
-              <input type="checkbox" checked={withOrder} onChange={(event) => setWithOrder(event.target.checked)} />
-              <span>对照已有医嘱</span>
-            </label>
-            {withOrder && (
-              <fieldset className="medicine-order">
-                <legend>手工录入一条医嘱</legend>
-                <div className="medicine-fields">
-                  <label>医嘱药名（含剂型）<input name="order-name" required maxLength={80} autoComplete="off" /></label>
-                  <label>医嘱每片含量<input name="order-strength" required maxLength={32} autoComplete="off" placeholder="如 200mg" /></label>
-                  <label>医嘱原文（选填）
-                    <textarea name="order-directions" rows={3} maxLength={500} placeholder="按原文摘录服法，避免录入个人信息" />
-                  </label>
-                </div>
-              </fieldset>
-            )}
-            {reviewError && <p className="escort-error" role="alert">{reviewError}</p>}
-            <button className="escort-button escort-button--primary" type="submit" disabled={checking}>
-              {checking ? "正在核对…" : "查看用药核对结果"}
-            </button>
-          </form>
-          {result && <ReviewDetails review={result.review} label={result.label} />}
-        </div>
+          {reviewError && <p className="escort-error" role="alert">{reviewError}</p>}
+          <button className="escort-button escort-button--primary" type="submit" disabled={checking}>
+            {checking ? "正在核对…" : "查看用药核对结果"}
+          </button>
+        </form>
+        {result && <ReviewDetails review={result.review} label={result.label} />}
       </div>
-    </>
+    </div>
   );
 }

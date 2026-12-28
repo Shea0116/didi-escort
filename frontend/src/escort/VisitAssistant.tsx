@@ -155,8 +155,8 @@ export function FamilyQuestions({ send, reload, items }: {
   const valid = answer && answer.sources.every(source => items?.some(b => b.booking_id === source.booking_id &&
     source.facts.at(-1)?.at === b.events.at(-1)?.at));
   return <form className="escort-form family-query" onSubmit={e => { e.preventDefault(); void ask(); }}>
-    <label>询问共享进度
-      <input value={query} maxLength={400} disabled={busy} placeholder="家人见到医生了吗？检查结果出来了吗？"
+    <label><span>询问共享进度</span>
+      <input value={query} maxLength={400} disabled={busy} placeholder="例如：家人见到医生了吗？"
         onChange={e => { setQuery(e.target.value); setAnswer(undefined); }} />
     </label>
     <button className="escort-button escort-button--primary" disabled={busy || !query.trim()}>{busy ? "查询中…" : "查询进度"}</button>

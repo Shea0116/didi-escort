@@ -70,7 +70,8 @@ export function Refresh({
   loading: boolean;
 }) {
   return (
-    <button className="escort-button" type="button" onClick={() => void reload()} disabled={loading}>
+    <button className="escort-button escort-refresh" type="button" onClick={() => void reload()} disabled={loading}>
+      <span className="escort-refresh-mark" aria-hidden="true" />
       {loading ? "更新中…" : "刷新进度"}
     </button>
   );
@@ -87,7 +88,7 @@ export function BookingList({
   return (
     <>
       {error && <p role="alert" className="escort-error">{error}</p>}
-      {items === null && !error && <p role="status" className="escort-empty">正在加载预约…</p>}
+      {items === null && !error && <p role="status" className="escort-empty escort-loading">正在加载预约…</p>}
       {items?.length === 0 && <p className="escort-empty">{empty}</p>}
       {items && <div className="escort-bookings">{items.map(children)}</div>}
     </>
@@ -106,9 +107,11 @@ export function BookingCard({
   const done = new Set(booking.events.filter((event) => event.action === "step").map((event) => event.step));
   return (
     <article className="escort-booking">
-      <div className="escort-row">
+      <div className="escort-row escort-booking-head">
         <h3>{booking.hospital}</h3>
-        <span className={`escort-status escort-status--${booking.status}`}>{booking.pending_interruption ? "服务中断" : STATUSES[booking.status]}</span>
+        <span className={`escort-status escort-status--${booking.pending_interruption ? "interrupted" : booking.status}`}>
+          {booking.pending_interruption ? "服务中断" : STATUSES[booking.status]}
+        </span>
       </div>
       <dl className="escort-booking-meta">
         <div><dt>就诊科室</dt><dd>{booking.department}</dd></div>
