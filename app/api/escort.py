@@ -4,10 +4,11 @@ import uuid
 from collections.abc import Awaitable
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.agent import Clock
 from app.core.auth import Identity, current_device, current_guardian, require_roles
 from app.db import get_session
 from app.models.escort import EscortStep
@@ -40,6 +41,7 @@ class CompanionAction(BaseModel):
 
     action: Literal["accept", "decline", "start", "step", "finish"]
     step: EscortStep | None = None
+    met: bool = False
 
     @model_validator(mode="after")
     def check_step(self) -> "CompanionAction":
@@ -105,7 +107,7 @@ async def staff_bookings(staff: Workstation, session: Session) -> list[service.B
 
 @router.post("/staff/bookings/{booking_id}/actions")
 async def staff_update(
-    booking_id: uuid.UUID, body: CompanionAction, staff: Companion, session: Session
+    booking_id: uuid.UUID, body: CompanionAction, staff: Companion, session: Session, clock: Clock
 ) -> service.BookingView:
     return await _result(
         service.update_booking(
@@ -113,11 +115,12 @@ async def staff_update(
             booking_id=booking_id,
             actor_id=staff.principal_id,
             action=body.action,
-            step=body.step,
+            step=body.step, met=body.met, now=clock(),
         )
     )
 
 
 @router.get("/family/bookings")
-async def family_bookings(guardian: Guardian, session: Session) -> list[service.BookingView]:
+async def family_bookings(guardian: Guardian, session: Session, response: Response) -> list[service.BookingView]:
+    response.headers["Cache-Control"] = "no-store"
     return await service.list_family(session, guardian.principal_id)

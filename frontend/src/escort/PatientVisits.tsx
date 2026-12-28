@@ -1,6 +1,9 @@
+import { CampusGuide } from "./CampusGuide";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BookingActions, BookingCard, BookingList, Refresh, errorText, useBookings } from "./BookingViews";
 import { MedicineCheck } from "./MedicineCheck";
+import { ResolveVisit } from "./VisitAssistant";
+import { BookingAssistant, STORAGE } from "./BookingAssistant";
 import { STEPS, postJson, visitRequest, type Booking, type Companion, type EscortFetch, type Step } from "./api";
 
 const slots = ["08:00", "10:00", "13:00", "15:00"];
@@ -8,7 +11,17 @@ const steps = Object.keys(STEPS) as Step[];
 const shanghaiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 
 export function PatientVisits({ send }: { send: EscortFetch }) {
-  const [showMedicine, setShowMedicine] = useState(false);
+  const [mode, setMode] = useState<"form" | "assistant" | "medicine" | "guide">("form");
+  const showMedicine = mode === "medicine";
+  const [openedAssistant, setOpenedAssistant] = useState(false);
+  const [threadKey, setThreadKey] = useState("");
+  function resume(id: string) {
+    sessionStorage.setItem(STORAGE, id);
+    setThreadKey(id);
+    setMode("assistant");
+    setOpenedAssistant(true);
+    window.scrollTo(0, 0);
+  }
   const bookings = useBookings(send, "/patient/bookings");
   const [companions, setCompanions] = useState<Companion[] | null>(null);
   const [companionError, setCompanionError] = useState("");
@@ -93,10 +106,14 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
   return (
     <>
       <nav className="escort-filters medicine-switch" aria-label="预约端功能">
-        <button className="escort-button" type="button" aria-pressed={!showMedicine}
-          onClick={() => setShowMedicine(false)}>陪诊预约</button>
+        <button className="escort-button" type="button" aria-pressed={mode === "form"}
+          onClick={() => setMode("form")}>陪诊预约</button>
+        <button className="escort-button" type="button" aria-pressed={mode === "assistant"}
+          onClick={() => { setOpenedAssistant(true); setMode("assistant"); }}>对话预约</button>
+        <button className="escort-button" type="button" aria-pressed={mode === "guide"}
+          onClick={() => setMode("guide")}>院区指南</button>
         <button className="escort-button" type="button" aria-pressed={showMedicine}
-          onClick={() => setShowMedicine(true)}>拍照识药</button>
+          onClick={() => setMode("medicine")}>拍照识药</button>
       </nav>
       {showMedicine && <MedicineCheck send={send} />}
       <header className="escort-intro" hidden={showMedicine}>
@@ -104,7 +121,9 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
         <p>为长者、孕妇和异地就医者安排到院陪同。预约时间为北京时间。</p>
       </header>
       <div className="escort-patient-layout" hidden={showMedicine}>
-        <form className="escort-form" onSubmit={(event) => void submit(event)}>
+        {mode === "guide" && <CampusGuide send={send} />}
+        {openedAssistant && <BookingAssistant key={threadKey} send={send} onBooking={bookings.apply} hidden={mode !== "assistant"} />}
+        <form className="escort-form" hidden={mode !== "form"} onSubmit={(event) => void submit(event)}>
           <h2>填写预约</h2>
           <fieldset disabled={submitting}>
             <legend>就医安排</legend>
@@ -177,6 +196,7 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
             {(booking) => (
               <BookingCard key={booking.booking_id} booking={booking}>
                 {booking.share_with_family && <p className="escort-muted">已共享给已绑定的家属</p>}
+                {booking.pending_interruption && <ResolveVisit booking={booking} send={send} onUpdate={bookings.apply} resume={resume} />}
                 <BookingActions booking={booking} mode="patient" send={send} onUpdate={bookings.apply} />
               </BookingCard>
             )}

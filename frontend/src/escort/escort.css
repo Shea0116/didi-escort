@@ -99,6 +99,37 @@ html, body, #root { margin: 0; min-height: 100%; }
   display: grid;
   gap: 18px;
 }
+.escort-form[hidden] { display: none; }
+.booking-assistant { min-width: 0; }
+.booking-assistant header p { margin-top: 5px; }
+.assistant-response, .assistant-review, .assistant-compose, .assistant-options {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.assistant-response {
+  padding: 14px;
+  background: var(--visit-canvas);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.assistant-request { text-align: right; color: var(--visit-strong); }
+.assistant-option { display: grid; text-align: left; }
+.assistant-review { padding-block: 12px; border-block: 1px solid var(--visit-line); }
+.assistant-review > button { justify-self: start; }
+.assistant-compose label { display: grid; gap: 5px; }
+.assistant-compose textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 9px 10px;
+  border: 1px solid #bdb6c4;
+  border-radius: 9px;
+  background: var(--visit-surface);
+  color: var(--visit-ink);
+  font: inherit;
+  resize: vertical;
+}
+.assistant-compose textarea::placeholder { color: var(--visit-muted); opacity: 1; }
 .escort-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .escort-form legend { font-weight: 650; margin-bottom: 8px; padding: 0; }
 .escort-fields, .escort-service-choices {
@@ -107,7 +138,7 @@ html, body, #root { margin: 0; min-height: 100%; }
   gap: 10px;
 }
 .escort-fields label { display: grid; gap: 5px; min-width: 0; font-size: .9rem; }
-.escort-form input:not([type="radio"], [type="checkbox"]), .escort-form select {
+.escort-form input:not([type="radio"], [type="checkbox"]), .escort-form select, .visit-slot input, .visit-slot select {
   width: 100%;
   min-width: 0;
   min-height: 46px;
@@ -288,4 +319,20 @@ html, body, #root { margin: 0; min-height: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .escort-button { transition: none; }
+}
+
+.visit-record { border-top: 1px solid var(--visit-line); padding-top: 14px; overflow-wrap: anywhere; }
+.visit-record > button { justify-self: start; }
+.visit-record .escort-choice { display: flex; align-items: center; gap: 10px; }
+.visit-record .escort-choice:has(:disabled) { cursor: default; color: var(--visit-muted); }
+.family-query { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-bottom: 24px; }
+.family-query label { display: grid; gap: 6px; font-weight: 600; }
+.family-query input { font-weight: 400; }
+.family-query > div, .family-query > p { grid-column: 1 / -1; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .family-query, .visit-slot { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+@media (max-width: 480px) {
+  .medicine-switch { display: grid; grid-template-columns: 1fr 1fr; }
 }

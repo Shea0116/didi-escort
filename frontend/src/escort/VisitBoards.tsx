@@ -1,3 +1,4 @@
+import { FamilyQuestions } from "./VisitAssistant";
 import { useState } from "react";
 import { BookingActions, BookingCard, BookingList, Refresh, useBookings } from "./BookingViews";
 import type { EscortFetch, Status } from "./api";
@@ -7,7 +8,7 @@ const views: { label: string; match: readonly Status[] | null }[] = [
   { label: "待接单", match: ["requested"] },
   { label: "待服务", match: ["accepted"] },
   { label: "陪诊中", match: ["in_service"] },
-  { label: "已结束", match: ["completed", "cancelled", "declined"] },
+  { label: "已结束", match: ["interrupted", "completed", "cancelled", "declined"] },
 ];
 
 export function StaffVisits({
@@ -60,6 +61,7 @@ export function FamilyVisits({ send }: { send: EscortFetch }) {
         <h1>家人陪诊进度</h1>
         <p>查看已绑定家人主动共享的预约和到院服务记录。</p>
       </header>
+      <FamilyQuestions send={send} reload={bookings.reload} items={bookings.items} />
       <section aria-labelledby="family-bookings">
         <div className="escort-row escort-section-head">
           <h2 id="family-bookings">共享预约</h2>

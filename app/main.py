@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 
 from app import __version__
-from app.api import auth, escort, medicine
+from app.api import agent, auth, escort, medicine, visit_assistant
 from app.db import engine
 
 logger = logging.getLogger("app.http")
@@ -31,6 +31,8 @@ def create_app() -> FastAPI:
     application.include_router(auth.router)
     application.include_router(escort.router)
     application.include_router(medicine.router)
+    application.include_router(agent.router)
+    application.include_router(visit_assistant.router)
 
     @application.middleware("http")
     async def trace(

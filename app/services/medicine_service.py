@@ -61,6 +61,8 @@ class OrderCheck(BaseModel):
 class ReviewResult(BaseModel):
     information: MedicineInformation | None
     comparison: OrderCheck | None
+    explanation: str
+    questions: list[str]
 
 
 class RecognitionResult(BaseModel):
@@ -126,7 +128,20 @@ def review_medicine(request: MedicineReview) -> ReviewResult:
             name="matches" if package_name == _normalize(request.order.name) else "differs",
             strength=strength_check,
         )
-    return ReviewResult(information=_catalogue.get(package_name), comparison=comparison)
+    explanation = "尚未录入医嘱，只能查看药盒资料。"
+    if comparison:
+        descriptions = {"matches": "一致", "differs": "有差异", "unverified": "无法换算核对"}
+        explanation = f"药名和剂型{descriptions[comparison.name]}，每片含量{descriptions[comparison.strength]}。"
+    return ReviewResult(
+        information=_catalogue.get(package_name), comparison=comparison,
+        explanation=explanation + "每片含量是药品规格，不能据此判断一次吃几片。请向医生或药师确认。",
+        questions=[
+            "这盒药的通用名和剂型与医嘱相符吗？",
+            "包装上的规格怎样换算成医嘱中的每片含量？" if comparison and comparison.strength == "unverified"
+            else "这盒药的每片含量是否适合这份医嘱？",
+            "根据我的医嘱，每次用多少、间隔多久、用几天？",
+        ],
+    )
 
 
 def recognition_result(lines: list[str]) -> RecognitionResult:

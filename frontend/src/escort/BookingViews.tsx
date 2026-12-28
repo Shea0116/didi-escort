@@ -1,6 +1,8 @@
+import { RecordAssistant } from "./VisitAssistant";
+export { errorText } from "./api";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  STATUSES, STEPS, VisitError, visitRequest, visitTime, postJson,
+  errorText, STATUSES, STEPS, VisitError, visitRequest, visitTime, postJson,
   type Action, type Booking, type EscortFetch, type Step,
 } from "./api";
 
@@ -8,12 +10,14 @@ const EVENT_LABELS = {
   booked: "提交预约",
   accept: "陪诊师接单",
   decline: "陪诊师拒单",
-  start: "开始陪诊",
+  start: "确认会合并开始陪诊",
+  resolve: "就诊人已处理，服务中断结束",
   finish: "完成陪诊",
   cancel: "取消预约",
 };
 
 function eventLabel(event: Booking["events"][number]): string {
+  if (event.action === "exception") return (event.step ? STEPS[event.step] : "服务") + "未执行 · " + event.reason;
   return event.action === "step" ? (event.step ? STEPS[event.step] : "记录服务环节") : EVENT_LABELS[event.action];
 }
 
@@ -33,7 +37,7 @@ export function useBookings(send: EscortFetch, path: string) {
       if (!controller.signal.aborted) setItems(next);
     } catch (cause) {
       if (!controller.signal.aborted) {
-        if (cause instanceof VisitError && cause.status < 500) setItems(null);
+        if (path === "/family/bookings" || (cause instanceof VisitError && cause.status < 500)) setItems(null);
         setError(errorText(cause));
       }
     } finally {
@@ -56,10 +60,6 @@ export function useBookings(send: EscortFetch, path: string) {
   }
 
   return { items, error, loading, reload, apply };
-}
-
-export function errorText(error: unknown): string {
-  return error instanceof VisitError ? error.message : "暂时无法连接服务，请稍后重试。";
 }
 
 export function Refresh({
@@ -108,7 +108,7 @@ export function BookingCard({
     <article className="escort-booking">
       <div className="escort-row">
         <h3>{booking.hospital}</h3>
-        <span className={`escort-status escort-status--${booking.status}`}>{STATUSES[booking.status]}</span>
+        <span className={`escort-status escort-status--${booking.status}`}>{booking.pending_interruption ? "服务中断" : STATUSES[booking.status]}</span>
       </div>
       <dl className="escort-booking-meta">
         <div><dt>就诊科室</dt><dd>{booking.department}</dd></div>
@@ -123,6 +123,9 @@ export function BookingCard({
           </li>
         ))}
       </ul>
+      {booking.pending_interruption && <p className="escort-error">
+        {eventLabel(booking.events[booking.events.length - 1])}，待就诊人处理。
+      </p>}
       <details className="escort-timeline">
         <summary>服务记录</summary>
         <ol>
@@ -149,8 +152,9 @@ export function BookingActions({
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [manual, setManual] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const done = new Set(booking.events.map((event) => event.step));
+  const done = new Set(booking.events.filter(e => e.action === "step").map((event) => event.step));
   const todo = booking.steps.filter((step) => !done.has(step));
 
   async function update(action: Action | "cancel", step?: Step) {
@@ -160,7 +164,7 @@ export function BookingActions({
     try {
       const next = action === "cancel"
         ? await visitRequest<Booking>(send, `/patient/bookings/${id}/cancel`, postJson())
-        : await visitRequest<Booking>(send, `/staff/bookings/${id}/actions`, postJson({ action, step }));
+        : await visitRequest<Booking>(send, `/staff/bookings/${id}/actions`, postJson({ action, step, met: action === "start" }));
       onUpdate(next);
       setConfirmCancel(false);
     } catch (cause) {
@@ -188,7 +192,16 @@ export function BookingActions({
           )}
         </div>
       )}
-      {mode === "staff" && (
+      {mode === "staff" && booking.status === "in_service" && !booking.pending_interruption && todo.length > 0 && (
+        <>
+          <div className="escort-filters" role="group" aria-label="记录方式">
+            <button type="button" className="escort-button" aria-pressed={!manual} disabled={pending} onClick={() => setManual(false)}>整理口述</button>
+            <button type="button" className="escort-button" aria-pressed={manual} disabled={pending} onClick={() => setManual(true)}>手动打卡</button>
+          </div>
+          {!manual && <RecordAssistant key={booking.events.length} booking={booking} send={send} onUpdate={onUpdate} />}
+        </>
+      )}
+      {mode === "staff" && !booking.pending_interruption && (
         <div className="escort-actions">
           {booking.status === "requested" && (
             <>
@@ -197,9 +210,9 @@ export function BookingActions({
             </>
           )}
           {booking.status === "accepted" && (
-            <button className="escort-button escort-button--primary" type="button" disabled={pending} onClick={() => void update("start")}>开始陪诊</button>
+            <button className="escort-button escort-button--primary" type="button" disabled={pending} onClick={() => void update("start")}>确认已会合并开始陪诊</button>
           )}
-          {booking.status === "in_service" && (
+          {booking.status === "in_service" && (manual || todo.length === 0) && (
             <>
               {todo.map((step) => (
                 <button key={step} className="escort-button" type="button" disabled={pending} onClick={() => void update("step", step)}>

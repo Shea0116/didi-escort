@@ -29,3 +29,6 @@ async def db_conn() -> AsyncIterator[AsyncConnection]:
                 await transaction.rollback()
     finally:
         await engine.dispose()
+
+
+pytest_plugins = ["tests.agent_support"]

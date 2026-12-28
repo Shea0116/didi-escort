@@ -23,6 +23,8 @@ interface Order extends Label {
 type FieldCheck = "matches" | "differs" | "unverified";
 
 interface Review {
+  explanation: string;
+  questions: string[];
   information: { name: string; warnings: string[]; source_url: string } | null;
   comparison: { name: FieldCheck; strength: FieldCheck; order: Order } | null;
 }
@@ -69,13 +71,15 @@ function ReviewDetails({ review, label }: { review: Review; label: Label }) {
           {comparison.order.directions && (
             <div className="medicine-directions"><strong>医嘱原文</strong><p>{comparison.order.directions}</p></div>
           )}
-          <p className="escort-muted">
-            {comparison.name === "matches" && comparison.strength === "matches"
-              ? "所录入的药名和每片含量一致。服法和剂量请按医生或药师确认的医嘱执行。"
-              : "请把药盒和原医嘱一并交给医生或药师确认。"}
-          </p>
         </div>
       )}
+      <div className="medicine-result-group">
+        <p>{review.explanation}</p>
+        <details>
+          <summary>向医生或药师确认的三个问题</summary>
+          <ol>{review.questions.map(question => <li key={question}>{question}</li>)}</ol>
+        </details>
+      </div>
     </section>
   );
 }

@@ -13,6 +13,7 @@ export const STATUSES = {
   requested: "待接单",
   accepted: "已接单",
   in_service: "陪诊中",
+  interrupted: "中断结束",
   completed: "已完成",
   cancelled: "已取消",
   declined: "已拒单",
@@ -38,7 +39,8 @@ export interface Booking {
   share_with_family: boolean;
   status: Status;
   steps: Step[];
-  events: { action: Action | "booked" | "cancel"; at: string; step?: Step }[];
+  pending_interruption: boolean;
+  events: { reason?: string; action: Action | "exception" | "resolve" | "booked" | "cancel"; at: string; step?: Step }[];
 }
 
 export class VisitError extends Error {
@@ -82,4 +84,8 @@ const displayTime = new Intl.DateTimeFormat("zh-CN", {
 
 export function visitTime(value: string): string {
   return displayTime.format(new Date(value));
+}
+
+export function errorText(error: unknown): string {
+  return error instanceof VisitError ? error.message : "暂时无法连接服务，请稍后重试。";
 }

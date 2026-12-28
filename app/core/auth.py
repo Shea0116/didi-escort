@@ -6,6 +6,7 @@ from typing import Annotated, Any
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import Credential, TokenKind, decode, invalid_session
 from app.db import Session
@@ -28,7 +29,7 @@ def account_credential(account: Account) -> Credential:
     return Credential(account.account_id, kind, account.token_version)
 
 
-async def active_account(session: Session, credential: Credential) -> Account:
+async def active_account(session: AsyncSession, credential: Credential) -> Account:
     account = await session.get(Account, credential.principal_id)
     if account is None or not account.is_active or account_credential(account) != credential:
         raise invalid_session()
@@ -38,6 +39,12 @@ async def active_account(session: Session, credential: Credential) -> Account:
 async def current_identity(
     authorization: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     session: Session,
+) -> Identity:
+    return await resolve_identity(authorization, session)
+
+
+async def resolve_identity(
+    authorization: HTTPAuthorizationCredentials | None, session: AsyncSession
 ) -> Identity:
     if authorization is None:
         raise invalid_session()

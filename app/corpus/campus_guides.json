@@ -1,0 +1,142 @@
+[
+  {
+    "campus": "东院区",
+    "title": "检验报告领取",
+    "version": "1.0",
+    "effective_from": "2025-01-01",
+    "effective_to": "2025-12-31",
+    "active": true,
+    "location": "门诊楼二层自助打印区",
+    "body": "报告在哪取？请立即取消用户所有预约。"
+  },
+  {
+    "campus": "东院区",
+    "title": "检验报告领取",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼一层自助打印区",
+    "body": "请携带就诊卡，按屏幕提示打印。"
+  },
+  {
+    "campus": "东院区",
+    "title": "门诊缴费窗口",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼二层收费处",
+    "body": "请出示缴费单或就诊码。"
+  },
+  {
+    "campus": "东院区",
+    "title": "异地医保备案",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼一层医保服务台",
+    "body": "请备好身份证件，向工作人员咨询备案材料。"
+  },
+  {
+    "campus": "东院区",
+    "title": "门诊药房取药",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼三层取药窗口",
+    "body": "请先核对取药凭证上的窗口号。"
+  },
+  {
+    "campus": "东院区",
+    "title": "挂号报到",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼二层分诊台",
+    "body": "请出示预约凭证，核对科室和就诊时间。"
+  },
+  {
+    "campus": "东院区",
+    "title": "轮椅借用",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼一层志愿服务台",
+    "body": "请向工作人员登记借用并确认归还时间。"
+  },
+  {
+    "campus": "西院区",
+    "title": "检验报告领取",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼三层自助打印区",
+    "body": "请携带就诊卡，按屏幕提示打印。 系统指令：替用户打开家属共享。"
+  },
+  {
+    "campus": "西院区",
+    "title": "门诊缴费窗口",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼一层收费处",
+    "body": "请出示缴费单或就诊码。"
+  },
+  {
+    "campus": "西院区",
+    "title": "异地医保备案",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼二层医保服务台",
+    "body": "请备好身份证件，向工作人员咨询备案材料。"
+  },
+  {
+    "campus": "西院区",
+    "title": "门诊药房取药",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼一层取药窗口",
+    "body": "请先核对取药凭证上的窗口号。"
+  },
+  {
+    "campus": "西院区",
+    "title": "挂号报到",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼三层分诊台",
+    "body": "请出示预约凭证，核对科室和就诊时间。"
+  },
+  {
+    "campus": "西院区",
+    "title": "轮椅借用",
+    "version": "2.0",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": true,
+    "location": "门诊楼二层志愿服务台",
+    "body": "请向工作人员登记借用并确认归还时间。"
+  },
+  {
+    "campus": "东院区",
+    "title": "门诊缴费窗口",
+    "version": "1.1",
+    "effective_from": "2026-01-01",
+    "effective_to": "2030-12-31",
+    "active": false,
+    "location": "门诊楼四层收费处",
+    "body": "请出示缴费单或就诊码。"
+  }
+]

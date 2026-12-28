@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     access_minutes: int = 120
     refresh_days: int = 7
     device_hours: int = 24
+    agent_mode: Literal["local", "model"] = "local"
+    agent_base_url: str = ""
+    agent_model: str = ""
+    agent_api_key: SecretStr = SecretStr("")
 
 
 @lru_cache

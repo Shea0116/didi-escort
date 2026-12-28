@@ -9,6 +9,7 @@ from fastapi import Header
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
+from app.api.agent import agent_clock
 from app.core.auth import Identity, current_identity
 from app.db import get_session
 from app.main import create_app
@@ -32,7 +33,13 @@ def test_escort_steps_are_required_and_idempotent() -> None:
 
     _apply_action(booking, "accept", None)
     _apply_action(booking, "accept", None)
-    _apply_action(booking, "start", None)
+    booking.scheduled_at = dt.datetime.now(dt.UTC)
+    with pytest.raises(EscortError, match="会合"):
+        _apply_action(booking, "start", None)
+    for minutes in (-1, 120):
+        with pytest.raises(EscortError, match="两小时"):
+            _apply_action(booking, "start", None, now=booking.scheduled_at + dt.timedelta(minutes=minutes), met=True)
+    _apply_action(booking, "start", None, met=True)
     with pytest.raises(EscortError, match="所有已预约"):
         _apply_action(booking, "finish", None)
     with pytest.raises(EscortError, match="预约范围"):
@@ -89,6 +96,7 @@ async def test_escort_appointment_flow_and_isolation(db_conn: AsyncConnection) -
     app.dependency_overrides[get_session] = request_session
     tomorrow = dt.datetime.now(SHANGHAI).date() + dt.timedelta(days=1)
     start = dt.datetime.combine(tomorrow, dt.time(8), SHANGHAI)
+    app.dependency_overrides[agent_clock] = lambda: lambda: start
     body = {
         "request_id": str(uuid.uuid4()),
         "companion_id": companion_id,
@@ -153,7 +161,7 @@ async def test_escort_appointment_flow_and_isolation(db_conn: AsyncConnection) -
             assert foreign.status_code == status
         for action in (
             {"action": "accept"},
-            {"action": "start"},
+            {"action": "start", "met": True},
             {"action": "step", "step": "payment"},
             {"action": "step", "step": "communication"},
             {"action": "finish"},

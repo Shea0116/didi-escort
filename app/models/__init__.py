@@ -4,6 +4,9 @@ from app.models.identity import Account, DemoDevice, Patient, PatientGuardian, R
 
 __all__ = [
     "Account",
+    "AgentDraft",
+    "AgentThread",
+    "AgentTurn",
     "Base",
     "DemoDevice",
     "EscortBooking",
@@ -12,3 +15,4 @@ __all__ = [
     "PatientGuardian",
     "Role",
 ]
+from app.models.agent import AgentDraft, AgentThread, AgentTurn

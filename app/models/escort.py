@@ -25,6 +25,7 @@ class BookingStatus(StrEnum):
     REQUESTED = "requested"
     ACCEPTED = "accepted"
     IN_SERVICE = "in_service"
+    INTERRUPTED = "interrupted"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
     DECLINED = "declined"
@@ -57,7 +58,7 @@ class EscortBooking(Base):
     __tablename__ = "escort_bookings"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('requested', 'accepted', 'in_service', 'completed', 'cancelled', 'declined')",
+            "status IN ('requested', 'accepted', 'in_service', 'completed', 'interrupted', 'cancelled', 'declined')",
             name="status",
         ),
         UniqueConstraint("patient_id", "request_id"),
@@ -87,6 +88,8 @@ class EscortBooking(Base):
     status: Mapped[str] = mapped_column(Text, server_default=text("'requested'"))
     steps: Mapped[list[str]] = mapped_column(JSONB)
     events: Mapped[list[dict[str, str]]] = mapped_column(JSONB)
+    record_proposal: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    interruption: Mapped[dict[str, str] | None] = mapped_column(JSONB(none_as_null=True))
     created_at: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
