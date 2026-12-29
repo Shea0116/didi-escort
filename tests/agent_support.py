@@ -31,6 +31,12 @@ CASES = {
     for line in SOURCE.read_text().splitlines()
     if (case := json.loads(line))
 }
+REHAB_SOURCE = Path(__file__).resolve().parents[1] / "docs/examples/rehab-cases.jsonl"
+REHAB_CASES = {
+    case["id"]: case
+    for line in REHAB_SOURCE.read_text().splitlines()
+    if line.strip() and (case := json.loads(line))
+}
 
 
 def successful(response: Response) -> dict:
@@ -135,7 +141,7 @@ async def demo(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest):
         async with sessions.begin() as session:
             if settings.agent_mode == "model" and await session.scalar(select(EscortProfile).limit(1)):
                 pytest.fail("真实模型回放需要空白独立测试库，请勿使用已有演示档案。")
-            session.add_all([Patient(patient_id=id_, name="教学就诊人") for id_ in patient_ids])
+            session.add_all([Patient(patient_id=id_, name="就诊人") for id_ in patient_ids])
             for id_, name in zip(companion_ids, ("刘晓芸", "周明远"), strict=True):
                 session.add(
                     Account(
@@ -150,7 +156,7 @@ async def demo(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest):
             for device, patient in zip(devices, patient_ids, strict=True):
                 session.add(DemoDevice(device_id=device, patient_id=patient))
             for id_ in companion_ids:
-                await escort.add_demo_profile(session, account_id=id_, service_focus="教学陪诊")
+                await escort.add_demo_profile(session, account_id=id_, service_focus="陪诊")
         headers = tuple(
             {
                 "Authorization": "Bearer "

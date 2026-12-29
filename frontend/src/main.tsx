@@ -84,7 +84,7 @@ function LoginForm({ portal, onLogin }: { portal: Portal; onLogin: (next: Sessio
           <h1>{portals[portal].heading}</h1>
           <p className="escort-muted">{portal === "patient"
             ? "此入口模拟滴滴 App 陪诊预约。请使用初始化生成的演示设备编号。"
-            : "请使用教学账号的手机号和密码登录。"}</p>
+            : "请使用账号的手机号和密码登录。"}</p>
         </header>
         {portal === "patient"
           ? <label>演示设备编号<input name="device" required maxLength={36} autoComplete="off" /></label>

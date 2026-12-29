@@ -2,6 +2,7 @@ import uuid
 from enum import StrEnum
 
 from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, Text, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -55,3 +56,6 @@ class PatientGuardian(Base):
         ForeignKey("accounts.account_id", ondelete="CASCADE"), primary_key=True
     )
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    availability: Mapped[dict[str, list[str]] | None] = mapped_column(
+        JSONB(none_as_null=True), default=None
+    )

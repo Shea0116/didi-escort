@@ -1,4 +1,4 @@
-"""陪诊教学订单的范围、预约和状态推进。"""
+"""陪诊订单的范围、预约和状态推进。"""
 
 import datetime as dt
 import uuid

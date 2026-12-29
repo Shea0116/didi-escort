@@ -50,7 +50,7 @@ def retrieve(query: str, campus: str, day: dt.date, *, mode: str = "hybrid") -> 
 def answer(query: str, campus: str | None, day: dt.date) -> dict:
     names = [c for c in CAMPUSES if c[:2] in query]
     if re.search(r"医院", query.replace("示例市中心医院", "")):
-        return {"message": "仅收录示例市中心医院的教学指南。", "citation": None}
+        return {"message": "仅收录示例市中心医院的指南。", "citation": None}
     if (
         len(names) > 1
         or (not names and campus is None)

@@ -12,7 +12,7 @@ from app.services.escort_service import add_demo_profile
 
 async def main() -> None:
     if get_settings().app_env != "local":
-        raise SystemExit("只在本地教学环境初始化演示数据。")
+        raise SystemExit("只在本地环境初始化演示数据。")
     password = secrets.token_urlsafe(15)
     hashed = await hash_password(password)
     patients = [Patient(name=name) for name in ("许明华", "程雨宁", "方述平")]
@@ -36,7 +36,11 @@ async def main() -> None:
         devices = [DemoDevice(patient_id=patient.patient_id) for patient in patients]
         session.add_all(devices)
         session.add(
-            PatientGuardian(patient_id=patients[0].patient_id, guardian_id=guardian.account_id)
+            PatientGuardian(
+                patient_id=patients[0].patient_id,
+                guardian_id=guardian.account_id,
+                availability={"mon": ["am"], "wed": ["am", "pm"], "sat": ["am", "pm"]},
+            )
         )
         await add_demo_profile(
             session,

@@ -537,6 +537,74 @@ html, body, #root { margin: 0; min-height: 100%; }
 .medicine-comparison :is([data-check="differs"], [data-check="unverified"]) { color: #794809; }
 .medicine-directions p { white-space: pre-wrap; }
 
+.rehab-module, .rehab-avail-panel, .rehab-items, .rehab-edit-box {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+.rehab-summary-label textarea {
+  width: 100%;
+  min-height: 112px;
+  border: 1px solid var(--visit-control);
+  border-radius: var(--visit-control-radius);
+  padding: 9px 12px;
+  background: var(--visit-surface);
+  color: var(--visit-ink);
+  resize: vertical;
+}
+.rehab-avail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+.rehab-avail-day {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--visit-line);
+  border-radius: var(--visit-control-radius);
+  background: var(--visit-surface);
+  font-size: .875rem;
+}
+.rehab-section {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--visit-line);
+  padding-top: 12px;
+}
+.rehab-section h4 { margin: 0; font-size: .95rem; color: var(--visit-strong); }
+.rehab-item {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--visit-control-radius);
+  background: var(--visit-inset);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+.rehab-quote {
+  color: var(--visit-muted);
+  font-size: .8125rem;
+  border-inline-start: 2px solid var(--visit-brand);
+  padding-inline-start: 8px;
+}
+.rehab-pending-badge {
+  display: inline-block;
+  justify-self: start;
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: #faeed9;
+  color: #794809;
+  font-size: .8125rem;
+  font-weight: 600;
+}
+.rehab-list { margin: 4px 0 0; padding-inline-start: 1.25em; font-size: .875rem; }
+.rehab-status--draft { background: #efeaf6; color: #5f477e; }
+.rehab-status--manual_review { background: #faeed9; color: #794809; }
+.rehab-status--confirmed { background: #e7f1e9; color: var(--visit-success); }
+.rehab-status--abandoned { background: #ece9e4; color: #554c42; }
+.rehab-family-section { margin-top: 24px; }
+
 @media (max-width: 820px) {
   .escort-patient-layout, .family-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .escort-main { padding-block: 28px 40px; }
