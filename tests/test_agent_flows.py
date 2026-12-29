@@ -73,7 +73,7 @@ async def visit(demo, request):
         session.add(
             Account(
                 account_id=guardian,
-                name="教学家属",
+                name="家属",
                 phone=str(guardian),
                 role=Role.GUARDIAN,
                 password_hash="fixture",
@@ -273,7 +273,7 @@ async def compare(demo, strength):
         headers=demo.auth[0],
         json={
             "package": {"name": "布洛芬片", "strength": strength},
-            "order": {"name": "布洛芬片", "strength": "200mg", "directions": "教学核对专用文字"},
+            "order": {"name": "布洛芬片", "strength": "200mg", "directions": "核对专用文字"},
         },
     )
     assert response.headers["cache-control"] == "no-store"
@@ -298,7 +298,7 @@ async def test_m01_ephemeral_comparison(demo, caplog):
         assert not saved.state and saved.revision == 0
         for table in (AgentTurn, AgentDraft):
             assert not await session.scalar(select(table).where(table.thread_id == saved.thread_id))
-    assert "教学核对专用文字" not in caplog.text and "布洛芬" not in caplog.text
+    assert "核对专用文字" not in caplog.text and "布洛芬" not in caplog.text
 
 
 async def test_m02_unverified(demo):

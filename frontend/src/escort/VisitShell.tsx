@@ -36,7 +36,7 @@ export function VisitShell({
       </header>
       <main className="escort-main">{children}</main>
       <footer className="escort-foot">
-        <span>教学演示 · 请使用虚构就医信息</span>
+        <span>演示 · 请使用虚构就医信息</span>
       </footer>
     </div>
   );

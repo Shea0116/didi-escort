@@ -132,9 +132,14 @@ def local_intent(message: str, today: dt.date, names: list[str], missing: str | 
         changes["period"] = "pm"
     elif "全天" in message or "都可以" in message and "时间" in message:
         changes["period"] = "any"
-    time = re.search(r"(\d{1,2})(?::00|点|时)|([一二三四五六七八九十]{1,2})点", message)
+    time = re.search(r"(\d{1,2})(?::00|点|时)|([一二两三四五六七八九十]{1,3})点", message)
     if time:
-        chinese_hours = {"一": 1, "二": 2, "三": 3, "五": 5, "八": 8, "十": 10, "十三": 13, "十五": 15}
+        chinese_hours = {
+            "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7,
+            "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12, "十三": 13,
+            "十四": 14, "十五": 15, "十六": 16, "十七": 17, "十八": 18,
+            "十九": 19, "二十": 20, "二十一": 21, "二十二": 22, "二十三": 23,
+        }
         hour = int(time[1]) if time[1] else chinese_hours.get(time[2])
         if hour is not None and changes.get("period") == "pm" and hour < 12:
             hour += 12

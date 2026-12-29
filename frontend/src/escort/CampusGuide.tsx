@@ -27,7 +27,7 @@ export function CampusGuide({ send }: { send: EscortFetch }) {
   return <form className="escort-form" onSubmit={e => { e.preventDefault(); void lookup(); }}>
     <div>
       <h2>示例市中心医院办事指南</h2>
-      <p className="escort-muted">东、西两院区均为虚构教学场景。可查询报告领取、缴费、医保、取药、报到和轮椅借用。</p>
+      <p className="escort-muted">东、西两院区均为虚构场景。可查询报告领取、缴费、医保、取药、报到和轮椅借用。</p>
     </div>
     <label>想去哪里办事？
       <input value={question} onChange={e => { setQuestion(e.target.value); setAnswer(undefined); setError(""); }}

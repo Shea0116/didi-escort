@@ -33,7 +33,7 @@ def test_ocr_candidates_require_full_name_and_form() -> None:
 def test_order_review_compares_label_fields_independently(
     name: str, strength: str, name_check: str, strength_check: str
 ) -> None:
-    order = service.MedicationOrder(name=name, strength=strength, directions="教学医嘱\n原文第二行")
+    order = service.MedicationOrder(name=name, strength=strength, directions="医嘱\n原文第二行")
     result = service.review_medicine(
         service.MedicineReview(
             package=service.MedicineLabel(name="布洛芬片", strength="200mg"), order=order

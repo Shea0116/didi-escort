@@ -2,17 +2,18 @@ import { CampusGuide } from "./CampusGuide";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BookingActions, BookingCard, BookingList, Refresh, errorText, useBookings } from "./BookingViews";
 import { MedicineCheck } from "./MedicineCheck";
+import { RehabPlanTab } from "./RehabPlan";
 import { ResolveVisit } from "./VisitAssistant";
 import { BookingAssistant, STORAGE } from "./BookingAssistant";
-import { STEPS, postJson, visitRequest, type Booking, type Companion, type EscortFetch, type Step } from "./api";
+import { AFTERNOON_SLOTS, MORNING_SLOTS, STEPS, postJson, visitRequest, type Booking, type Companion, type EscortFetch, type Step } from "./api";
 
-const slots = ["08:00", "10:00", "13:00", "15:00"];
 const steps = Object.keys(STEPS) as Step[];
 const shanghaiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 
 export function PatientVisits({ send }: { send: EscortFetch }) {
-  const [mode, setMode] = useState<"form" | "assistant" | "medicine" | "guide">("form");
+  const [mode, setMode] = useState<"form" | "assistant" | "rehab" | "medicine" | "guide">("form");
   const showMedicine = mode === "medicine";
+  const showRehab = mode === "rehab";
   const [openedAssistant, setOpenedAssistant] = useState(false);
   const [threadKey, setThreadKey] = useState("");
   function resume(id: string) {
@@ -107,10 +108,12 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
     <>
       <header className="escort-intro patient-intro">
         <div>
-          <h1>{showMedicine ? "拍照识药" : "预约就医陪诊"}</h1>
+          <h1>{showMedicine ? "拍照识药" : showRehab ? "出院康复计划" : "预约就医陪诊"}</h1>
           <p>{showMedicine
             ? "拍下药盒上印有通用名、剂型和规格的一面。确认后可查看禁忌摘要、对照医嘱。"
-            : "为长者、孕妇和异地就医者安排到院陪同。预约时间为北京时间。"}</p>
+            : showRehab
+              ? "输入虚构出院小结，由多 Agent 并行协调复诊安排、服药提醒与家属分工，经您确认后落单。"
+              : "为长者、孕妇和异地就医者安排到院陪同。预约时间为北京时间。"}</p>
         </div>
         {!showMedicine && <a className="patient-bookings-link" href="#my-bookings">查看我的预约</a>}
       </header>
@@ -119,6 +122,8 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
           onClick={() => setMode("form")}>陪诊预约</button>
         <button className="escort-button" type="button" aria-pressed={mode === "assistant"}
           onClick={() => { setOpenedAssistant(true); setMode("assistant"); }}>对话预约</button>
+        <button className="escort-button" type="button" aria-pressed={showRehab}
+          onClick={() => setMode("rehab")}>康复计划</button>
         <button className="escort-button" type="button" aria-pressed={mode === "guide"}
           onClick={() => setMode("guide")}>院区指南</button>
         <button className="escort-button" type="button" aria-pressed={showMedicine}
@@ -126,6 +131,7 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
       </nav>
       {showMedicine && <MedicineCheck send={send} />}
       <div className="escort-patient-layout" hidden={showMedicine}>
+        {showRehab && <RehabPlanTab send={send} companions={companions} onBooking={bookings.apply} />}
         {mode === "guide" && <CampusGuide send={send} />}
         {openedAssistant && <BookingAssistant key={threadKey} send={send} onBooking={bookings.apply} hidden={mode !== "assistant"} />}
         <form className="escort-form booking-form" hidden={mode !== "form"} onSubmit={(event) => void submit(event)}>
@@ -139,10 +145,15 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
                 <input name="date" type="date" required min={shanghaiDate.format(new Date())} value={visitDate}
                   onChange={(event) => setVisitDate(event.target.value)} />
               </label>
-              <label>陪诊时段（2 小时）
+              <label>陪诊时段（1 小时）
                 <select name="time" required defaultValue="">
-                  <option value="" disabled>选择开始时间</option>
-                  {slots.map((time) => <option key={time} value={time}>{time}</option>)}
+                  <option value="" disabled>选择整点开始时间</option>
+                  <optgroup label="上午（08:00–12:00）">
+                    {MORNING_SLOTS.map((time) => <option key={time} value={time}>{time}</option>)}
+                  </optgroup>
+                  <optgroup label="下午（13:00–18:00）">
+                    {AFTERNOON_SLOTS.map((time) => <option key={time} value={time}>{time}</option>)}
+                  </optgroup>
                 </select>
               </label>
             </div>

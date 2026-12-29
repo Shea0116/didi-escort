@@ -47,11 +47,11 @@ function ReviewDetails({ review, label }: { review: Review; label: Label }) {
         <div className="medicine-result-group">
           <h3>{information.name}的禁忌与注意事项</h3>
           <ul>{information.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
-          <p className="escort-muted">成人用药教学摘要。完整禁忌请核对这盒药的说明书，并向医生或药师确认。</p>
+          <p className="escort-muted">成人用药摘要。完整禁忌请核对这盒药的说明书，并向医生或药师确认。</p>
           <a href={information.source_url} target="_blank" rel="noreferrer">查看 MedlinePlus 药品资料（英文）</a>
         </div>
       ) : (
-        <p className="medicine-guide">教学目录暂无此药的禁忌资料。请查阅手中这盒药的说明书，或请药师核对。</p>
+        <p className="medicine-guide">目录暂无此药的禁忌资料。请查阅手中这盒药的说明书，或请药师核对。</p>
       )}
       {comparison && (
         <div className="medicine-result-group">
@@ -264,7 +264,7 @@ export function MedicineCheck({ send }: { send: EscortFetch }) {
                 value={strength} onChange={(event) => setStrength(event.target.value)} />
             </label>
           </div>
-          <p className="escort-muted">按药盒原文填写。教学目录包括对乙酰氨基酚片和布洛芬片。</p>
+          <p className="escort-muted">按药盒原文填写。目录包括对乙酰氨基酚片和布洛芬片。</p>
           <label className="escort-choice">
             <input type="checkbox" checked={withOrder} onChange={(event) => setWithOrder(event.target.checked)} />
             <span>对照已有医嘱</span>

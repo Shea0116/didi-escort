@@ -1,3 +1,4 @@
+import { FamilyRehabPlans } from "./RehabPlan";
 import { FamilyQuestions } from "./VisitAssistant";
 import { useState } from "react";
 import { BookingActions, BookingCard, BookingList, Refresh, useBookings } from "./BookingViews";
@@ -71,6 +72,7 @@ export function FamilyVisits({ send }: { send: EscortFetch }) {
           <BookingList {...bookings} empty="暂无共享预约。家人下单时同意共享后，预约会出现在这里。">
             {(booking) => <BookingCard key={booking.booking_id} booking={booking} showPatient />}
           </BookingList>
+          <FamilyRehabPlans send={send} />
         </section>
       </div>
     </>

@@ -1,4 +1,4 @@
-"""陪诊教学域的可预约档案和订单。"""
+"""陪诊域的可预约档案和订单。"""
 
 import datetime
 import uuid

@@ -28,7 +28,7 @@ async def test_b01_history_clarification_and_default_privacy(demo: Demo) -> None
     assert await demo.count() == 2
 
 
-@pytest.mark.parametrize(("case", "name", "hour"), [("B02", "刘晓芸", 10), ("B03", "周明远", 8)])
+@pytest.mark.parametrize(("case", "name", "hour"), [("B02", "刘晓芸", 9), ("B03", "周明远", 8)])
 async def test_b02_b03_hard_and_soft_constraints(demo: Demo, case: str, name: str, hour: int) -> None:
     await demo.seed(8)
     first = await demo.turn(await demo.start(), CASES[case][0]["input"])
@@ -68,6 +68,7 @@ async def test_b05_repeat_confirmation_recovers_one_order(demo: Demo) -> None:
 async def test_b06_conflict_preserves_constraints_and_abandons(demo: Demo) -> None:
     card = await demo.turn(await demo.start(), SAMPLE.replace("10:00", "上午，最好八点，"))
     await demo.seed(8)
+    await demo.seed(9)
     conflict = successful(await demo.confirm(card))
     assert conflict["code"] == "SLOT_OCCUPIED"
     assert conflict["choices"][0]["companion_name"] == "刘晓芸"
@@ -183,3 +184,25 @@ async def test_model_gateway_executes_only_declared_read_tools(
     result = await demo.turn(await demo.start(), SAMPLE)
     assert result["draft"]["choice"]["steps"] == ["examination"]
     assert await demo.count() == 0
+
+
+async def test_working_hours_hourly_slots_and_boundaries(demo: Demo) -> None:
+    for phrase, expected_hour in [
+        ("明天上午九点", 9),
+        ("明天11:00", 11),
+        ("明天下午两点", 14),
+        ("明天17:00", 17),
+    ]:
+        card = await demo.turn(
+            await demo.start(),
+            f"{phrase}去示例市中心医院全科门诊，找刘晓芸，需要检查陪同。",
+        )
+        assert dt.datetime.fromisoformat(card["draft"]["choice"]["scheduled_at"]).hour == expected_hour
+
+    for off_hour in ("明天12:00", "明天18:00"):
+        reply = await demo.turn(
+            await demo.start(),
+            f"{off_hour}去示例市中心医院全科门诊，找刘晓芸，需要检查陪同。",
+        )
+        assert "draft" not in reply
+        assert "08:00–11:00" in reply["message"] and "13:00–17:00" in reply["message"]

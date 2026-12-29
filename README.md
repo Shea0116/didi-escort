@@ -1,19 +1,17 @@
 # 滴滴陪诊
 
-滴滴陪诊是一个三端共用订单的全栈教学项目。就诊人可以填写表单或与预约助手协商时间，陪诊师到院后记录服务进度，获授权的家属可以查询带时间的服务记录。遇到检查设备停机等情况，陪诊师记录未执行的原因，由就诊人决定结束本次服务或重约剩余环节。
+[大版本更新说明](docs/version/v1.0.0.md) · [离线测试用例](docs/version/v1.0.0-test-cases.html) · [评测报告](docs/plans/eval-20261227.md) · [陪诊 PRD](docs/滴滴陪诊_PRD.md) · [开发计划](docs/plans/README.md)
 
-[大版本更新说明](docs/version/v1.0.0.md) · [离线测试用例](docs/version/v1.0.0-test-cases.html) · [评测报告](docs/plans/eval-20261227.md) · [陪诊 PRD](docs/滴滴陪诊教学_PRD.md) · [开发计划](docs/plans/README.md)
-
-> **已有本地环境**请先备份教学库，运行 `rtk uv run alembic upgrade head`，确认版本为 `0003_service_handoff`，再重启前后端。沿用原设备编号和密码，跳过数据初始化。旧版工作台缺少开始陪诊所需的会合确认字段，前后端需一起更新。
+> **已有本地环境**请先备份库，运行 `rtk uv run alembic upgrade head`，确认版本为 `0004_rehab_plan`，再重启前后端。沿用原设备编号和密码，跳过数据初始化。旧版工作台缺少开始陪诊所需的会合确认字段，前后端需一起更新。
 
 ## 三端入口与权限
 
 | 入口 | 登录身份 | 可以做什么 |
 | --- | --- | --- |
-| [预约端](http://127.0.0.1:5173/pad/) | 就诊人设备 | 表单预约、对话预约、院区指南、拍照识药，查看本人订单，授权共享、取消、处理中断和重约 |
+| [预约端](http://127.0.0.1:5173/pad/) | 就诊人设备 | 表单预约、对话预约、出院康复计划（多 Agent 协调）、院区指南、拍照识药，查看本人订单，授权共享、取消、处理中断和重约 |
 | [陪诊工作台](http://127.0.0.1:5173/console/) | 陪诊师 | 仅查看分配给自己的订单。接单或拒单、确认会合、整理口述或手动打卡、上报中断、正常完单 |
-| [陪诊工作台](http://127.0.0.1:5173/console/) | 管理员 | 按状态查看全部教学订单和时间线，履约操作由订单对应的陪诊师执行 |
-| [家属端](http://127.0.0.1:5173/family/) | 已绑定家属 | 只读查看就诊人主动共享的预约，询问进度、查看事件时间和中断待处理人 |
+| [陪诊工作台](http://127.0.0.1:5173/console/) | 管理员 | 按状态查看全部订单和时间线，履约操作由订单对应的陪诊师执行 |
+| [家属端](http://127.0.0.1:5173/family/) | 已绑定家属 | 只读查看就诊人主动共享的预约与已确认康复计划，询问进度、查看事件时间和中断待处理人 |
 
 内置长者就医、孕产陪诊、异地就医三个虚构案例。陪诊师档案模拟持证场景。**确认陪诊预约只会生成陪诊订单**，医院号源、诊疗结果、缴费和实际取药由线下机构确认。请全程使用虚构信息。
 
@@ -35,7 +33,7 @@ rtk pnpm --dir frontend install --frozen-lockfile
 
 | 配置项 | 用法 |
 | --- | --- |
-| `APP_ENV` | 教学环境用 `local`。演示初始化脚本仅允许在此环境运行 |
+| `APP_ENV` | 环境用 `local`。演示初始化脚本仅允许在此环境运行 |
 | `POSTGRES_PASSWORD` | 首次启动 Compose 前设置本地口令。已有数据卷的口令不会随配置文件自动变更 |
 | `DATABASE_URL` | FastAPI 和 Alembic 使用。Compose 默认连接 `127.0.0.1:5544`，库名和用户均为 `didi_escort`。密码要与数据库一致，URL 保留字符需百分号编码 |
 | `JWT_SECRET` | 至少 32 字节的随机密钥，可用 `rtk openssl rand -hex 32` 生成 |
@@ -54,14 +52,14 @@ rtk pnpm --dir frontend install --frozen-lockfile
 rtk docker compose up -d --wait postgres
 ```
 
-新库及旧库均需执行迁移。`0002_agent_booking` 增加会话、草稿和轮次表，`0003_service_handoff` 增加服务预览、中断记录与终态。
+新库及旧库均需执行迁移。`0002_agent_booking` 增加会话、草稿和轮次表，`0003_service_handoff` 增加服务预览、中断记录与终态，`0004_rehab_plan` 增加家属可用时间字段、出院康复计划及 LangGraph 检查点表。
 
 ```bash
 rtk uv run alembic upgrade head
 rtk uv run alembic current
 ```
 
-**仅在首次使用空白演示库时**运行以下命令。脚本会创建三位就诊人、三台设备、两位陪诊师、一位管理员和一位绑定家属，输出设备编号及教学账号共用的随机密码。请在本机妥善保存。已有教学数据时脚本会拒绝重复初始化。
+**仅在首次使用空白演示库时**运行以下命令。脚本会创建三位就诊人、三台设备、两位陪诊师、一位管理员和一位绑定家属，输出设备编号及账号共用的随机密码。请在本机妥善保存。已有数据时脚本会拒绝重复初始化。
 
 ```bash
 rtk uv run python -m scripts.seed_demo
@@ -88,10 +86,10 @@ rtk pnpm --dir frontend dev
 
 ## 用一笔订单体验三端协作
 
-以长者案例为例，先确认刘晓芸次日十点有空。若已被占用，按页面提示改选未来时段。演示按**北京时间**安排，四个起点为 `08:00`、`10:00`、`13:00`、`15:00`，每段两小时。
+以长者案例为例，先确认刘晓芸次日十点有空。若已被占用，按页面提示改选未来时段。演示按**北京时间**安排，上班时间（`08:00–12:00`、`13:00–18:00`）内支持任意整点起约（上午 `08:00`–`11:00`、下午 `13:00`–`17:00` 共 9 个整点），每段一小时，仅锁定所选整点。
 
 1. **预约端**用长者设备登录，选择「对话预约」，输入“明天十点去示例市中心医院全科门诊，找刘晓芸，需要缴费和检查。”核对日期、人员和服务，主动勾选家属共享，点击「确认预约」。在「我的预约」查看待接单状态。
-2. **工作台**用刘晓芸账号接单。进入预约时段并与就诊人会合后，点击「确认已会合并开始陪诊」。例如十点的预约可在 10:00（含）至 12:00（不含）之间开始。若要立即验证跨时段流程，可运行下方 S05 测试，夹具会推进教学时钟。
+2. **工作台**用刘晓芸账号接单。进入预约时段并与就诊人会合后，点击「确认已会合并开始陪诊」。例如十点的预约可在 10:00（含）至 11:00（不含）之间开始。若要立即验证跨时段流程，可运行下方 S05 测试，夹具会推进时钟。
 3. **工作台**选择「整理口述」，输入“缴费办完了，检查机器坏了没做成。”预览后勾选缴费完成、检查未执行，确认记录并上报中断。此时原单禁止继续打卡或正常完单。
 4. **家属端**用许文婷账号询问“检查结果出来了吗？”核对回答中的事件时间、检查未执行和待就诊人处理。服务记录不能证明已见诊或推断医疗结果。
 5. **预约端**刷新进度。选择「结束本次陪诊」可直接结案，选择「重约剩余环节」则需给原陪诊师选择未来空档。原单中断结束，新卡只带入未完成的检查，默认不共享。**再次确认才会新增订单**。
@@ -107,7 +105,7 @@ rtk pnpm --dir frontend dev
 | 操作 | 系统行为 |
 | --- | --- |
 | “找上次那位”或“跟上次一样” | 仅查本人最近已完成的预约。人选有歧义时追问，缺少医院、科室、日期或服务时继续补齐。新单重新授权共享 |
-| “只找刘晓芸，最好八点” | 八点被占且十点有空时，保留人选并推荐十点 |
+| “只找刘晓芸，最好八点” | 八点被占且九点有空时，保留人选并推荐九点 |
 | “只能八点，最好找刘晓芸” | 刘晓芸八点被占、周明远八点有空时，保留时间并推荐周明远 |
 | “改到十点，不用取药了” | 重查空档，生成新版本。旧卡不能提交。预约和取消确认卡有效期为 **30 分钟** |
 | 刷新、请求超时或重复点击 | 同一标签页重新打开「对话预约」可按线程编号恢复。重复确认已成功的同一张卡返回原订单。表单复用同一 `request_id` 却改变参数会返回 409 |
@@ -126,7 +124,7 @@ rtk pnpm --dir frontend dev
 | 入口 | 试用方法 | 范围与限制 |
 | --- | --- | --- |
 | 院区指南 | 输入“报告在哪取？”，分别选择东、西院区。有效版给出东院区一层、西院区三层，并列出标题、院区、版本与生效日期 | 只收录示例市中心医院两个虚构院区，覆盖报告、缴费、医保、取药、报到、轮椅借用。先过滤院区、启用状态及有效期，再以双字匹配、同义词和标题重排检索。文档内容无法触发写操作 |
-| 拍照识药 | 拍照、选择[教学样图](docs/examples/medicine-label-demo.png)或手填通用名、剂型和每片含量。确认后查看禁忌、注意事项及资料来源 | 教学目录仅收录对乙酰氨基酚片和布洛芬片。支持单张 JPG、PNG、HEIC 或 HEIF，最大 8 MB。内置 OCR 助手为 macOS arm64，其他环境可手工录入 |
+| 拍照识药 | 拍照、选择[样图](docs/examples/medicine-label-demo.png)或手填通用名、剂型和每片含量。确认后查看禁忌、注意事项及资料来源 | 目录仅收录对乙酰氨基酚片和布洛芬片。支持单张 JPG、PNG、HEIC 或 HEIF，最大 8 MB。内置 OCR 助手为 macOS arm64，其他环境可手工录入 |
 | 医嘱对照 | 录入布洛芬片 `0.2g`，勾选「对照已有医嘱」，输入布洛芬片 `200mg`。查看两项一致和三个药师问题。将规格改为“一次一片”应提示无法核对 | 按药名与剂型、每片含量分别返回 `matches`、`differs` 或 `unverified`。换算使用十进制计算。每片含量不能确定个人服法或剂量 |
 
 照片与手工医嘱由专用接口临时处理，不写入订单、预约线程或家属视图，不发送给模型。请勿将医嘱原文粘贴到预约对话。模型模式可将预约输入、结构化需求和只读工具结果发送给配置的网关。
@@ -144,10 +142,11 @@ React 19、TypeScript 和 Vite 7 构建三个入口，共用 FastAPI、SQLAlchem
 | [预约 API](app/api/agent.py) / [意图解析](app/services/booking_intent.py) / [对话编排](app/services/booking_agent.py) | 共用结构化意图。身份读取、工具查询、版本复核分段执行，等待模型时释放数据库连接。模型仅有 `get_my_recent_bookings` 和 `find_available_slots` 两个只读工具 |
 | [订单服务](app/services/escort_service.py) / [订单模型](app/models/escort.py) | 通过行锁、就诊人请求唯一约束和活跃时段部分唯一索引保护提交。时间线与订单共同保存 |
 | [履约与问答](app/services/visit_assistant.py) / [协作 API](app/api/visit_assistant.py) | 预览仅存待确认动作、原因与过期时间等结构化信息。异常交接与家属取证在服务端完成 |
-| [院区界面](frontend/src/escort/CampusGuide.tsx) / [检索服务](app/services/guide_service.py) / [指南数据](app/corpus/campus_guides.json) | 14 条教学资料含旧版和停用样本，检索结果仅展示受控地点与来源 |
+| [院区界面](frontend/src/escort/CampusGuide.tsx) / [检索服务](app/services/guide_service.py) / [指南数据](app/corpus/campus_guides.json) | 14 条资料含旧版和停用样本，检索结果仅展示受控地点与来源 |
 | [核对界面](frontend/src/escort/MedicineCheck.tsx) / [识药服务](app/services/medicine_service.py) / [OCR 源码](scripts/medicine_ocr.swift) | 本机 Vision 识字、药品目录、规格核对与药师提问 |
 | [会话模型](app/models/agent.py) / [数据库迁移](alembic/versions/) | `agent_threads` 维护会话进度，`agent_drafts` 管理版本和幂等请求，`agent_turns` 记录追踪编号、模式、工具名、耗时和结果类别 |
-| [环境模板](.env.example) / [数据库配置](docker-compose.yml) / [初始化脚本](scripts/seed_demo.py) | 本机配置与教学数据。依赖由 [pyproject.toml](pyproject.toml)、[uv.lock](uv.lock) 和 [pnpm-lock.yaml](frontend/pnpm-lock.yaml) 管理 |
+| [康复计划界面](frontend/src/escort/RehabPlan.tsx) / [多 Agent 编排](app/services/rehab_agents.py) / [康复服务](app/services/rehab_service.py) / [检查点](app/services/rehab_checkpointer.py) | 基于 LangGraph 的协调、排期、药品、家属、审核五角色状态图，支持并行执行、最多 2 轮打回重做、HITL 局部重跑、版本化确认落单及轨迹回放 |
+| [环境模板](.env.example) / [数据库配置](docker-compose.yml) / [初始化脚本](scripts/seed_demo.py) | 本机配置与数据。依赖由 [pyproject.toml](pyproject.toml)、[uv.lock](uv.lock) 和 [pnpm-lock.yaml](frontend/pnpm-lock.yaml) 管理 |
 
 ## API 索引
 
@@ -157,7 +156,7 @@ React 19、TypeScript 和 Vite 7 构建三个入口，共用 FastAPI、SQLAlchem
 | --- | --- |
 | `GET /health` | 服务状态、应用版本和请求追踪编号 |
 | `POST /api/device-sessions` | 使用设备编号登录预约端 |
-| `POST /api/sessions` | 教学账号登录 |
+| `POST /api/sessions` | 账号登录 |
 | `POST /api/sessions/refresh` | 续期访问令牌 |
 | `GET /api/sessions/current` | 查询当前身份 |
 | `GET /api/escort/companions` | 可预约陪诊师档案 |
@@ -180,6 +179,14 @@ React 19、TypeScript 和 Vite 7 构建三个入口，共用 FastAPI、SQLAlchem
 | `POST /api/escort/patient/guide` | 传入 `message` 和可选 `campus`，返回院区选项或指南引用 |
 | `POST /api/escort/patient/medicine/recognize` | 以 `application/octet-stream` 上传药盒照片 |
 | `POST /api/escort/patient/medicine/review` | 传入 `package` 和可选 `order`，返回资料、核对解释和药师问题 |
+| `GET /api/rehab/patient/guardians` | 查询本人已绑定有效家属及星期上下午可用时段前置数据 |
+| `PUT /api/rehab/patient/guardians/availability` | 更新或清空演示中的绑定家属可用时段 |
+| `POST /api/rehab/patient/plans` | 输入虚构出院小结，运行 LangGraph 多 Agent 生成一周康复计划草稿与可回放轨迹 |
+| `GET /api/rehab/patient/plans`、`GET /api/rehab/patient/plans/{plan_id}` | 查询本人康复计划列表或单份计划草稿、确认结果与编排轨迹 |
+| `POST /api/rehab/patient/plans/{plan_id}/modify` | 按当前 `version` 修改复诊排期、服药提醒时段或家属分工，触发 LangGraph 局部重跑并生成新版本 |
+| `POST /api/rehab/patient/plans/{plan_id}/confirm` | 按当前 `version` 显式确认康复计划（可选 `share_with_family`），确定性落库复诊陪诊订单与提醒 |
+| `POST /api/rehab/patient/plans/{plan_id}/abandon` | 按当前 `version` 放弃康复计划草稿 |
+| `GET /api/rehab/family/plans`、`GET /api/rehab/family/plans/{plan_id}` | 家属端只读查询当前有效绑定且已主动共享的已确认康复计划 |
 
 ## 测试与评测
 

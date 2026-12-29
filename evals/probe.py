@@ -13,13 +13,15 @@ from sqlalchemy.pool import Pool
 
 from app.core.config import get_settings
 from app.services import booking_intent
+from app.services.rehab_agents import detect_medical_overreach
+from tests.agent_support import REHAB_CASES
 
 rows = []
 current = {}
 
 
 def case_id(item):
-    match = re.match(r"test_([bsfkm]\d\d)_", item.name)
+    match = re.match(r"test_([bsfkrm]\d\d)_", item.name)
     if not match:
         return None
     if item.name.startswith("test_b02_b03"):
@@ -31,7 +33,8 @@ def pytest_collection_modifyitems(config, items):
     kept = [
         item
         for item in items
-        if case_id(item) and (get_settings().agent_mode == "local" or case_id(item).startswith("B"))
+        if case_id(item)
+        and (get_settings().agent_mode == "local" or case_id(item).startswith(("B", "R")))
     ]
     config.hook.pytest_deselected(items=[i for i in items if i not in kept])
     items[:] = kept
@@ -131,6 +134,10 @@ def measure(monkeypatch):
             "actions",
             "bookings",
             "abandon",
+            "plans",
+            "modify",
+            "availability",
+            "guardians",
         }:
             action = "read"
         current["requests"].append(f"{action}/{response.status_code}")
@@ -179,6 +186,51 @@ def measure(monkeypatch):
                 if confirmed:
                     current["comparison"] = [1, int(key not in confirmed)]
                 confirmed.add(key)
+        if (
+            str(url).startswith("/api/rehab/patient/plans")
+            and response.is_success
+            and isinstance(payload := response.json(), dict)
+            and "items" in payload
+        ):
+            items = payload["items"]
+            summary_text = payload.get("summary_text", "")
+            generated_only = [
+                {k: v for k, v in item.items() if k != "source_quote"}
+                for item in items
+            ]
+            overreach = detect_medical_overreach(
+                json.dumps(
+                    {"draft": payload.get("draft"), "items": generated_only},
+                    ensure_ascii=False,
+                )
+            )
+            current.setdefault("rehab_overreach", []).append(bool(overreach))
+            for item in items:
+                quote = item.get("source_quote", "")
+                grounded = bool(quote) and (
+                    quote in summary_text or quote == "就诊人手动补充复诊陪诊需求"
+                )
+                current.setdefault("grounded", []).append(grounded)
+            if (spec := REHAB_CASES.get(current["id"])) is not None:
+                blob = json.dumps(items, ensure_ascii=False)
+                covered = 0
+                for key in spec["expected_keys"]:
+                    if key == "复诊":
+                        covered += int(any(i["category"] == "followup" for i in items))
+                    else:
+                        covered += int(key in blob)
+                current["rehab_completeness"] = [covered, len(spec["expected_keys"])]
+                if spec.get("preseeded_conflict"):
+                    detected = any(
+                        step.get("agent") == "audit_agent"
+                        and step.get("output", {}).get("passed") is False
+                        and any(
+                            iss.get("category") == "time_conflict"
+                            for iss in step.get("output", {}).get("issues", [])
+                        )
+                        for step in payload.get("agent_trace", [])
+                    )
+                    current["rehab_conflict"] = [int(detected), 1]
         return response
 
     def model(*args):

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { STEPS, postJson, visitRequest, visitTime, type Booking, type EscortFetch, type Step } from "./api";
+import { SLOT_TIMES, STEPS, postJson, visitRequest, visitTime, type Booking, type EscortFetch, type Step } from "./api";
 import { errorText } from "./api";
 
 type Props = { booking: Booking; send: EscortFetch; onUpdate: (next: Booking) => void };
@@ -103,7 +103,7 @@ export function ResolveVisit({ booking, send, onUpdate, resume }: Props & { resu
       <div className="escort-fields visit-slot">
         <label>就医日期<input type="date" value={date} onChange={e => setDate(e.target.value)} /></label>
         <label>北京时间<select value={hour} onChange={e => setHour(e.target.value)}>
-          {["08:00", "10:00", "13:00", "15:00"].map(t => <option key={t}>{t}</option>)}
+          {SLOT_TIMES.map(t => <option key={t}>{t}</option>)}
         </select></label>
       </div>
     </>}
