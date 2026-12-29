@@ -202,7 +202,11 @@ async def _recommend(
         await _advance(session, thread, {"message": "这个日期已经过去，请提供新的预约日期。"})
         return
     if needs.hour is not None and needs.hour not in escort.SLOT_HOURS and needs.time_rule == "required":
-        await _advance(session, thread, {"message": "陪诊仅支持 08:00、10:00、13:00、15:00，请选择一个时段。"})
+        await _advance(
+            session,
+            thread,
+            {"message": "陪诊仅支持上班时间（08:00–11:00、13:00–17:00）的整点时段，请选择一个时段。"},
+        )
         return
     profiles = await escort.list_companions(session)
     slots = await escort.list_available_slots(session, needs.day, now)

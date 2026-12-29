@@ -224,9 +224,13 @@ def _parse_followup_hour(clause: str) -> tuple[int | None, str, bool]:
     elif "下午" in clause:
         period = "pm"
     hour: int | None = None
-    h_match = re.search(r"(\d{1,2})(?::00|点|时)|([八十]|十三|十五)点", clause)
+    h_match = re.search(r"(\d{1,2})(?::00|点|时)|([一二两三四五六七八九十]{1,3})点", clause)
     if h_match:
-        cn_hours = {"八": 8, "十": 10, "十三": 13, "十五": 15}
+        cn_hours = {
+            "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+            "八": 8, "九": 9, "十": 10, "十一": 11,
+            "十三": 13, "十四": 14, "十五": 15, "十六": 16, "十七": 17,
+        }
         hour = int(h_match.group(1)) if h_match.group(1) else cn_hours.get(h_match.group(2))
         if hour is not None and period == "pm" and hour < 12:
             hour += 12

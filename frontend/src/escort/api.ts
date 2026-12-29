@@ -1,5 +1,10 @@
 export type EscortFetch = (path: string, init?: RequestInit) => Promise<Response>;
 
+export const SLOT_HOURS = [8, 9, 10, 11, 13, 14, 15, 16, 17] as const;
+export const MORNING_SLOTS = ["08:00", "09:00", "10:00", "11:00"] as const;
+export const AFTERNOON_SLOTS = ["13:00", "14:00", "15:00", "16:00", "17:00"] as const;
+export const SLOT_TIMES = [...MORNING_SLOTS, ...AFTERNOON_SLOTS] as const;
+
 export const STEPS = {
   registration: "挂号协助",
   payment: "缴费协助",

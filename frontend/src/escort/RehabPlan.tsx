@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { postJson, visitTime, type Booking, type Companion, type EscortFetch } from "./api";
+import { SLOT_HOURS, postJson, visitTime, type Booking, type Companion, type EscortFetch } from "./api";
 
 type WeekdayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 type PeriodKey = "am" | "pm";
@@ -710,7 +710,7 @@ export function RehabPlanTab({
                           value={editHour}
                           onChange={(e) => setEditHour(Number(e.target.value))}
                         >
-                          {[8, 10, 13, 15].map((h) => (
+                          {SLOT_HOURS.map((h) => (
                             <option key={h} value={h}>
                               {String(h).padStart(2, "0")}:00
                             </option>

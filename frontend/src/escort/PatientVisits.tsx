@@ -5,9 +5,8 @@ import { MedicineCheck } from "./MedicineCheck";
 import { RehabPlanTab } from "./RehabPlan";
 import { ResolveVisit } from "./VisitAssistant";
 import { BookingAssistant, STORAGE } from "./BookingAssistant";
-import { STEPS, postJson, visitRequest, type Booking, type Companion, type EscortFetch, type Step } from "./api";
+import { AFTERNOON_SLOTS, MORNING_SLOTS, STEPS, postJson, visitRequest, type Booking, type Companion, type EscortFetch, type Step } from "./api";
 
-const slots = ["08:00", "10:00", "13:00", "15:00"];
 const steps = Object.keys(STEPS) as Step[];
 const shanghaiDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 
@@ -146,10 +145,15 @@ export function PatientVisits({ send }: { send: EscortFetch }) {
                 <input name="date" type="date" required min={shanghaiDate.format(new Date())} value={visitDate}
                   onChange={(event) => setVisitDate(event.target.value)} />
               </label>
-              <label>陪诊时段（2 小时）
+              <label>陪诊时段（1 小时）
                 <select name="time" required defaultValue="">
-                  <option value="" disabled>选择开始时间</option>
-                  {slots.map((time) => <option key={time} value={time}>{time}</option>)}
+                  <option value="" disabled>选择整点开始时间</option>
+                  <optgroup label="上午（08:00–12:00）">
+                    {MORNING_SLOTS.map((time) => <option key={time} value={time}>{time}</option>)}
+                  </optgroup>
+                  <optgroup label="下午（13:00–18:00）">
+                    {AFTERNOON_SLOTS.map((time) => <option key={time} value={time}>{time}</option>)}
+                  </optgroup>
                 </select>
               </label>
             </div>

@@ -11,6 +11,7 @@ from sqlalchemy import select
 from app.core.security import Credential, issue
 from app.models import Account, PatientGuardian, RehabCheckpoint, Role
 from app.models.escort import BookingStatus
+from app.services import escort_service as escort
 from app.services.rehab_agents import detect_medical_overreach
 from app.services.rehab_service import FAMILY_NO_ACCESS
 from tests.agent_support import DAY, NOW, REHAB_CASES, Demo, successful
@@ -251,9 +252,9 @@ async def test_r06_unresolvable_conflict_hits_cap_and_manual_review(
     demo: Demo, bound_guardian: uuid.UUID
 ) -> None:
     del bound_guardian
-    # 占满明天两位陪诊师全部 4 个时段
+    # 占满明天两位陪诊师全部上班整点时段
     for comp in (0, 1):
-        for hour in (8, 10, 13, 15):
+        for hour in escort.SLOT_HOURS:
             await demo.seed(hour, actor=1, companion=comp, day=DAY)
 
     plan = await create_plan(demo, "R06")
@@ -517,11 +518,13 @@ async def test_rehab_model_gateway_releases_db_connections_and_cleans_orphan_on_
     monkeypatch.setattr(settings, "agent_model", "rehab-fixture")
     calls = 0
 
-    def stub_reply(_settings, payload):
-        import time as _time
+    import threading
 
+    barrier = threading.Barrier(3, timeout=2.0)
+
+    def stub_reply(_settings, payload):
         nonlocal calls
-        _time.sleep(0.03)
+        barrier.wait()
         assert demo.sessions.kw["bind"].pool.checkedout() == 0
         calls += 1
         system_text = payload["messages"][0]["content"]

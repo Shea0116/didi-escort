@@ -36,8 +36,8 @@ def test_escort_steps_are_required_and_idempotent() -> None:
     booking.scheduled_at = dt.datetime.now(dt.UTC)
     with pytest.raises(EscortError, match="会合"):
         _apply_action(booking, "start", None)
-    for minutes in (-1, 120):
-        with pytest.raises(EscortError, match="两小时"):
+    for minutes in (-1, 60):
+        with pytest.raises(EscortError, match="一小时"):
             _apply_action(booking, "start", None, now=booking.scheduled_at + dt.timedelta(minutes=minutes), met=True)
     _apply_action(booking, "start", None, met=True)
     with pytest.raises(EscortError, match="所有已预约"):
@@ -138,12 +138,23 @@ async def test_escort_appointment_flow_and_isolation(db_conn: AsyncConnection) -
             json={
                 **body,
                 "request_id": str(uuid.uuid4()),
-                "scheduled_at": (start + dt.timedelta(hours=2)).isoformat(),
+                "scheduled_at": (start + dt.timedelta(hours=1)).isoformat(),
                 "share_with_family": False,
             },
             headers=patient_header,
         )
         assert hidden.status_code == 201, hidden.text
+        for boundary_offset in (4, 10):
+            off_duty = await client.post(
+                "patient/bookings",
+                json={
+                    **body,
+                    "request_id": str(uuid.uuid4()),
+                    "scheduled_at": (start + dt.timedelta(hours=boundary_offset)).isoformat(),
+                },
+                headers=patient_header,
+            )
+            assert off_duty.status_code == 422
         shared = await client.get("family/bookings", headers=guardian_header)
         assert [patient_booking["booking_id"] for patient_booking in shared.json()] == [booking_id]
         unrelated = await client.get("family/bookings", headers={"X-Demo-Actor": "unbound"})

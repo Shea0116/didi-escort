@@ -13,7 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.escort import BookingStatus, EscortBooking, EscortProfile, EscortStep
 from app.models.identity import Account, Patient, PatientGuardian, Role
 
-SLOT_HOURS = (8, 10, 13, 15)
+SLOT_HOURS = (8, 9, 10, 11, 13, 14, 15, 16, 17)
+SERVICE_DURATION = dt.timedelta(hours=1)
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 ACTIVE_STATES = (
     BookingStatus.REQUESTED,
@@ -322,8 +323,8 @@ def _apply_action(booking: EscortBooking, action: str, step: EscortStep | None, 
         if action == "start":
             if not met:
                 raise EscortError(409, "请先确认已与就诊人会合。")
-            if not booking.scheduled_at <= now < booking.scheduled_at + dt.timedelta(hours=2):
-                raise EscortError(409, "请在预约的两小时内开始陪诊。")
+            if not booking.scheduled_at <= now < booking.scheduled_at + SERVICE_DURATION:
+                raise EscortError(409, "请在预约的一小时内开始陪诊。")
         if action == "finish" and not set(booking.steps).issubset(completed):
             raise EscortError(409, "请先记录所有已预约的服务环节。")
         booking.status = destination

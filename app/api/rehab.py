@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api/rehab", tags=["康复协调"])
 
 WeekdayKey = Literal["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 PeriodKey = Literal["am", "pm"]
+SlotHour = Literal[8, 9, 10, 11, 13, 14, 15, 16, 17]
 
 
 class CreatePlanInput(BaseModel):
@@ -34,7 +35,7 @@ class ModifyPlanInput(BaseModel):
     version: int = Field(ge=1)
     target: Literal["schedule", "medication", "family"]
     day: dt.date | None = None
-    hour: Literal[8, 10, 13, 15] | None = None
+    hour: SlotHour | None = None
     companion_name: str | None = Field(default=None, min_length=1, max_length=80)
     steps: list[EscortStep] | None = Field(default=None, min_length=1, max_length=6)
     medicine_name: str | None = Field(default=None, min_length=1, max_length=80)
